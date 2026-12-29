@@ -1,0 +1,36 @@
+# Secrets & Private Keys (NEVER commit — Mục 5.1 DETAI QTM HKI2627)
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.srl
+.env
+.env.*
+*secret*
+*password*
+
+# Virtual Machines & Snapshots
+*.vmdk
+*.vdi
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.iso
+*.vmem
+*.vmsn
+
+# Raw Logs, Backups & Large Archives
+*.log
+*.tar.gz
+*.tgz
+*.zip
+loki-data/
+grafana-data/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
