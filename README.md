@@ -20,7 +20,7 @@ Xây dựng hạ tầng **Reverse Proxy Linux (Nginx)** làm điểm vào duy nh
 
 | Thành viên | Họ tên, MSSV & Email | Nhánh Git | Thư mục sở hữu | Nhiệm vụ chính |
 | :--- | :--- | :--- | :--- | :--- |
-| **TV 1 (Leader)** | Trần Quốc Phong (`075206006144` — `tranquocphong113`) | `main`, `feat/tv1-proxy` | `docs/01_*`, `configs/nginx/` | Thiết kế Topology/IP/DNS, cấu hình Nginx Reverse Proxy, Load Balancing/Failover, Báo cáo lý thuyết & Bàn giao |
+| **TV 1 (Leader)** | Trần Quốc Phong (`075206006144` — `phongtq063@gmail.com`) | `main`, `feat/tv1-proxy` | `docs/01_*`, `configs/nginx/` | Thiết kế Topology/IP/DNS, cấu hình Nginx Reverse Proxy, Load Balancing/Failover, Báo cáo lý thuyết & Bàn giao |
 | **TV 2** | Võ Khánh Phương (`080206013966` — `phuongvo220706@gmail.com`) | `feat/tv2-tls-backend` | `configs/backends/`, `configs/firewall/`, `scripts/` | Dựng 2 Backend, Firewall `ufw`, Internal CA & TLS hardening, script `deploy_nginx.sh` (auto-rollback) & kiểm soát secret |
 | **TV 3** | Khiếu Hữu Trung Kiên (`034206001112` — `khieutrungkien1807@gmail.com`) | `feat/tv3-logging-qa` | `configs/logging/`, `docs/02_*`, `docs/03_*`, `tests/` | Dựng Grafana Loki + Promtail/rsyslog, Dashboard RED, Test Matrix (`E01..E09`), Fault Injection & Runbook |
 
