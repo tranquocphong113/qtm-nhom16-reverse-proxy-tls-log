@@ -16,13 +16,13 @@ Xây dựng hạ tầng **Reverse Proxy Linux (Nginx)** làm điểm vào duy nh
 
 ---
 
-## 2. Phân Công 3 Thành Viên (Gộp vai trò D vào A & C)
+## 2. Phân Công 3 Thành Viên (Gộp vai trò D vào TV 1 & TV 3)
 
-| Thành viên | Họ tên & MSSV | Nhánh Git | Thư mục sở hữu | Nhiệm vụ chính |
+| Thành viên | Họ tên, MSSV & Email | Nhánh Git | Thư mục sở hữu | Nhiệm vụ chính |
 | :--- | :--- | :--- | :--- | :--- |
-| **TV A (Leader)** | `[Điền tên - MSSV]` | `main`, `feat/tv1-proxy` | `docs/01_*`, `configs/nginx/` | Thiết kế Topology/IP/DNS, cấu hình Nginx Reverse Proxy, Load Balancing/Failover, Báo cáo lý thuyết & Bàn giao |
-| **TV B** | `[Điền tên - MSSV]` | `feat/tv2-tls-backend` | `configs/backends/`, `configs/firewall/`, `scripts/` | Dựng 2 Backend, Firewall `ufw`, Internal CA & TLS hardening, script `deploy_nginx.sh` (auto-rollback) & kiểm soát secret |
-| **TV C** | `[Điền tên - MSSV]` | `feat/tv3-logging-qa` | `configs/logging/`, `docs/02_*`, `docs/03_*`, `tests/` | Dựng Grafana Loki + Promtail/rsyslog, Dashboard RED, Test Matrix (`E01..En`), Fault Injection & Runbook |
+| **TV 1 (Leader)** | Trần Quốc Phong (`075206006144` — `tranquocphong113`) | `main`, `feat/tv1-proxy` | `docs/01_*`, `configs/nginx/` | Thiết kế Topology/IP/DNS, cấu hình Nginx Reverse Proxy, Load Balancing/Failover, Báo cáo lý thuyết & Bàn giao |
+| **TV 2** | Võ Khánh Phương (`080206013966` — `phuongvo220706@gmail.com`) | `feat/tv2-tls-backend` | `configs/backends/`, `configs/firewall/`, `scripts/` | Dựng 2 Backend, Firewall `ufw`, Internal CA & TLS hardening, script `deploy_nginx.sh` (auto-rollback) & kiểm soát secret |
+| **TV 3** | Khiếu Hữu Trung Kiên (`034206001112` — `khieutrungkien1807@gmail.com`) | `feat/tv3-logging-qa` | `configs/logging/`, `docs/02_*`, `docs/03_*`, `tests/` | Dựng Grafana Loki + Promtail/rsyslog, Dashboard RED, Test Matrix (`E01..E09`), Fault Injection & Runbook |
 
 ---
 

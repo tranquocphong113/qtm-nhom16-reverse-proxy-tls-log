@@ -5,7 +5,7 @@
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã đề tài / Tên rút gọn** | Đề tài 16 — Reverse Proxy Linux đa dịch vụ với TLS và nhật ký tập trung |
-| **Thành viên và vai trò** | TV A (`[Tên - MSSV]`): Kiến trúc, Nginx, Bàn giao; TV B (`[Tên - MSSV]`): Backend, TLS/CA, Firewall, Script; TV C (`[Tên - MSSV]`): Logging (Loki/Grafana), Test Matrix, Runbook |
+| **Thành viên và vai trò** | TV 1 — Trần Quốc Phong (`075206006144`, Leader): Kiến trúc, Nginx, Bàn giao; TV 2 — Võ Khánh Phương (`080206013966`, `phuongvo220706@gmail.com`): Backend, TLS/CA, Firewall, Script; TV 3 — Khiếu Hữu Trung Kiên (`034206001112`, `khieutrungkien1807@gmail.com`): Logging (Loki/Grafana), Test Matrix, Runbook |
 | **Bối cảnh & Vấn đề** | Doanh nghiệp vận hành nhiều ứng dụng web nội bộ gặp khó khăn khi quản lý chứng chỉ TLS rời rạc, lộ trực tiếp máy chủ backend và thiếu nhật ký tập trung để truy vết sự cố/độ trễ. |
 | **Phạm vi tối thiểu cam kết** | 1 Nginx Reverse Proxy + 2 Backend web cô lập bằng `ufw` + Internal CA (TLS 1.2/1.3, redirect HTTPS, security headers) + Rate limiting + Failover/health check + Grafana Loki Dashboard (RED) + Script auto-rollback + Test Matrix có `E01..En`. |
 | **Topology & Tài nguyên VM** | Mạng LAB cô lập (`192.168.56.0/24`): `proxy-01` (1 GB RAM), `backend-01` (512 MB–1 GB), `backend-02` (512 MB–1 GB), `log-01` (2 GB RAM, Docker Loki+Grafana), `client-01` (máy host hoặc VM nhẹ). |
