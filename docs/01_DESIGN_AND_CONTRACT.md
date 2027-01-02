@@ -78,3 +78,59 @@ Mỗi dòng log tại `/var/log/nginx/access_json.log` tuân theo cấu trúc:
 | `www-data` | `proxy-01` | Worker Nginx (không login shell) | Chỉ đọc config & chứng chỉ công khai; **không sở hữu** private key |
 | `root` | `proxy-01` | Sở hữu `/etc/nginx/ssl/*.key` (`chmod 600`) | Master process đọc key khi khởi động, không SSH trực tiếp |
 | `promtail` | `proxy-01`, `backend-*` | Nhóm `adm` (chỉ đọc `/var/log/nginx/`) | Không có quyền `sudo` hay sửa file log |
+
+---
+
+## 5. Sơ Đồ Kiến Trúc, Luồng Dữ Liệu & Dependency Map
+
+> Xem bản vẽ vector chất lượng cao để chèn vào Slide/Báo cáo tại [`evidence/architecture_topology.svg`](../evidence/architecture_topology.svg).
+
+### 5.1. Sơ đồ Logic & Luồng Request (Isolated LAB `192.168.56.0/24`)
+```mermaid
+flowchart LR
+    C["client-01\n192.168.56.100\n(Root CA + curl/ab)"]
+    P["proxy-01 (Nginx)\n192.168.56.10\n80->443 TLS 1.2/1.3\nRate Limit + X-Request-ID"]
+    B1["backend-01\n192.168.56.11\napp1 :8081\nUFW: ONLY .10"]
+    B2["backend-02\n192.168.56.12\napp1 :8081 | app2 :8082\nUFW: ONLY .10"]
+    L["log-01\n192.168.56.20\nLoki :3100 + Grafana :3000\n(Dashboard RED)"]
+
+    C -- "HTTPS :443 (SNI)\nHTTP :80 -> 301" --> P
+    C -. "Direct :8081/:8082\nBLOCKED by UFW" .-> B1
+    P -- "HTTP :8081 (LB + Failover)\n+ X-Request-ID" --> B1
+    P -- "HTTP :8081 / :8082\n+ X-Request-ID" --> B2
+    P -- "Promtail JSON Log\nTCP :3100" --> L
+    B1 -- "System/App Log" --> L
+    B2 -- "System/App Log" --> L
+```
+
+### 5.2. Bản Đồ Phụ Thuộc Dịch Vụ (Dependency Map)
+
+| Thành phần | Phụ thuộc trực tiếp vào | Tác động nếu thành phần phụ thuộc lỗi | Biện pháp giảm thiểu |
+| :--- | :--- | :--- | :--- |
+| **`proxy-01` (Nginx)** | Chứng chỉ TLS (`/etc/nginx/ssl/lab.crt`, `lab.key`), DNS/hosts, `ufw` | Mất điểm vào HTTPS toàn hệ thống | `scripts/deploy_nginx.sh` kiểm tra `nginx -t` + auto-rollback từ `/var/backups/nginx/` |
+| **`app1.lab.local`** | `proxy-01` → `backend-01:8081` & `backend-02:8081` | Nếu 1 node lỗi: tự chuyển mạch; nếu cả 2 lỗi: trả trang `503` kiểm soát | `max_fails=2 fail_timeout=15s` + `proxy_next_upstream` |
+| **`app2.lab.local`** | `proxy-01` → `backend-02:8082` | Trả `502/503` kèm mã `X-Request-ID` | Giám sát Error Rate trên Grafana + Runbook 2 |
+| **Dashboard RED (Loki)** | `access_json.log`, `promtail`, kết nối tới `log-01:3100`, **NTP (`chrony`)** | Mất log realtime hoặc lệch timeline điều tra sự cố | Bật `chrony` trên 4 VM + giữ log cục bộ xoay vòng bằng `logrotate` |
+| **Xác thực TLS phía Client** | File `ca.crt` (Internal Root CA) & khớp SAN | Trình duyệt/curl báo lỗi untrusted certificate | Phân phối `ca.crt` vào Trusted Root Store của `client-01` |
+
+---
+
+## 6. Lập Luận Lựa Chọn Công Nghệ (Technology Decisions)
+
+| Hạng mục | Công nghệ chọn | Phương án thay thế | Lý do lựa chọn cho mô hình LAB Nhóm 16 |
+| :--- | :--- | :--- | :--- |
+| **Reverse Proxy** | **Nginx** | Apache HTTP Server / HAProxy | Kiến trúc event-driven nhẹ RAM, cấu hình virtual host + path routing + passive health check + `limit_req_zone` + JSON log có `$request_id` gọn và chuẩn thực tế sản xuất. |
+| **TLS / PKI** | **Internal CA (OpenSSL + SAN)** | Let's Encrypt (ACME) / Self-signed rời | Mạng LAB cô lập không có domain public/IP tĩnh nên không dùng ACME public; Internal CA cho phép chứng minh **trust chain** đầy đủ (ổ khóa xanh) thay vì tự ký cảnh báo đỏ. |
+| **Nhật ký tập trung** | **Grafana Loki + Promtail (+ Rsyslog)** | ELK / OpenSearch Stack | Loki chỉ lập chỉ mục theo label nên tiêu tốn RAM thấp hơn nhiều so với Elasticsearch, chạy mượt trên VM 2 GB RAM nhưng vẫn truy vấn LogQL vẽ Dashboard **RED** trực quan. |
+| **Firewall** | **UFW (Ubuntu)** | `iptables` thuần | Quản lý luật tường lửa rõ ràng, ít sai sót cú pháp và dễ chụp bằng chứng `ufw status verbose` đối chiếu trước–sau. |
+
+---
+
+## 7. Đánh Giá Rủi Ro & Phương Án Giảm Thiểu (Risk Register)
+
+| Mã | Rủi ro | Mức độ | Biện pháp phòng ngừa & Xử lý |
+| :--- | :--- | :---: | :--- |
+| **RK01** | Lộ private key (`*.key`) hoặc mật khẩu Grafana (`.env`) lên GitHub/báo cáo (điểm liệt Mục 5.1) | **Cao** | `.gitignore` chặn tuyệt đối `*.key`, `.env`; `chmod 600` trên `proxy-01`; TV 2 rà soát toàn bộ repo trước khi đóng gói. |
+| **RK02** | Lệch thời gian giữa các VM làm sai lệch timeline truy vết `X-Request-ID` | **Trung bình** | Bật `chrony`/`systemd-timesyncd` đồng bộ NTP trên cả 4 VM ngay Tuần 1; kiểm tra `timedatectl status` trước mỗi đợt test. |
+| **RK03** | Hỏng cấu hình Nginx hoặc hỏng VM ngay trước buổi bảo vệ | **Trung bình** | Luôn deploy qua `scripts/deploy_nginx.sh` (auto-rollback); chụp Snapshot sạch tại các mốc Tuần 1, 2, 3, 4; quay sẵn video demo dự phòng. |
+
